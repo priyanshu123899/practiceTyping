@@ -1,0 +1,798 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --bg:#0a0a0f;--bg2:#111118;--bg3:#18181f;--bg4:#1e1e28;
+    --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+    --text:#f0f0f8;--text2:rgba(240,240,248,0.55);--text3:rgba(240,240,248,0.3);
+    --accent:#7c5cbf;--accent2:#9d7de0;--accent3:#c4a8ff;
+    --gold:#f0c060;--gold2:#fad580;--green:#4caf82;--red:#e05a5a;--amber:#e8a040;
+    --font-head:'Syne',sans-serif;--font-mono:'DM Mono',monospace;--font-serif:'Fraunces',serif;
+  }
+  body{background:var(--bg);color:var(--text);font-family:var(--font-head);min-height:100vh;overflow-x:hidden;}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  .screen{display:none;min-height:100vh;flex-direction:column;}
+  .screen.active{display:flex;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .screen{animation:fadeIn 0.3s ease;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* HOME */
+  #s-home{background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(124,92,191,0.25) 0%,transparent 70%),var(--bg);align-items:center;justify-content:center;text-align:center;padding:2rem;position:relative;overflow:hidden;}
+  #s-home::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;}
+  .home-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(124,92,191,0.15);border:1px solid rgba(124,92,191,0.3);border-radius:100px;padding:6px 16px 6px 8px;font-size:12px;font-family:var(--font-mono);color:var(--accent3);letter-spacing:0.05em;margin-bottom:2rem;}
+  .badge-dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite;}
+  .home-title{font-family:var(--font-serif);font-size:clamp(52px,8vw,88px);font-weight:300;line-height:1;letter-spacing:-0.02em;margin-bottom:1.5rem;background:linear-gradient(135deg,#f0f0f8 0%,var(--accent3) 60%,var(--gold2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .home-sub{font-size:16px;color:var(--text2);max-width:500px;line-height:1.7;margin-bottom:2.5rem;}
+  .stats-row{display:flex;gap:2rem;margin-bottom:2rem;}
+  .stat-item{text-align:center;}
+  .stat-num{font-size:28px;font-weight:700;color:var(--accent3);font-family:var(--font-serif);}
+  .stat-lbl{font-size:11px;color:var(--text3);font-family:var(--font-mono);letter-spacing:0.08em;}
+  .config-card{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:2rem;width:100%;max-width:580px;text-align:left;margin-bottom:2rem;}
+  .config-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+  .config-group label{display:block;font-size:11px;font-family:var(--font-mono);color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;}
+  .seg-group{display:flex;gap:4px;flex-wrap:wrap;}
+  .seg{flex:1;min-width:0;padding:8px 6px;text-align:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:var(--font-mono);color:var(--text2);cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+  .seg:hover{border-color:var(--accent);color:var(--accent3);}
+  .seg.sel{background:rgba(124,92,191,0.2);border-color:var(--accent);color:var(--accent3);}
+  .btn-primary{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:white;padding:14px 32px;border-radius:100px;border:none;font-family:var(--font-head);font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;letter-spacing:0.02em;}
+  .btn-primary:hover{background:var(--accent2);transform:translateY(-1px);}
+  .btn-ghost{padding:10px 20px;border-radius:100px;border:1px solid var(--border2);font-size:13px;font-family:var(--font-head);color:var(--text2);cursor:pointer;background:transparent;transition:all 0.15s;}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent3);}
+
+  /* NAV */
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:10;}
+  .nav-logo{font-family:var(--font-serif);font-size:20px;color:var(--text);font-weight:300;}
+  .nav-logo span{color:var(--accent3);font-style:italic;}
+  .nav-btn{padding:6px 14px;border-radius:100px;border:1px solid transparent;font-size:12px;font-family:var(--font-mono);color:var(--text2);cursor:pointer;background:transparent;transition:all 0.15s;}
+  .nav-btn:hover{border-color:var(--border2);color:var(--text);}
+  .phase-label{font-family:var(--font-mono);font-size:12px;color:var(--text3);letter-spacing:0.1em;}
+
+  /* TIMER */
+  .timer-ring{position:relative;width:56px;height:56px;}
+  .timer-ring svg{transform:rotate(-90deg);}
+  .timer-ring .track{fill:none;stroke:var(--border2);stroke-width:3;}
+  .timer-ring .prog{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset 1s linear;}
+  .timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--accent3);}
+
+  /* READ */
+  #s-read{background:var(--bg);}
+  .read-content{flex:1;display:flex;align-items:center;justify-content:center;padding:3rem 2rem;user-select:none;-webkit-user-select:none;}
+  .passage-box{max-width:720px;width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:3rem;position:relative;overflow:hidden;}
+  .passage-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+  .passage-meta{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem;}
+  .passage-tag{padding:4px 12px;border-radius:100px;background:rgba(124,92,191,0.15);border:1px solid rgba(124,92,191,0.25);font-size:11px;font-family:var(--font-mono);color:var(--accent3);letter-spacing:0.05em;}
+  .passage-text{font-family:var(--font-serif);font-size:19px;line-height:1.85;color:var(--text);font-weight:300;}
+  .warn-banner{display:flex;align-items:center;gap:8px;margin-top:1.5rem;padding:10px 16px;background:rgba(224,90,90,0.1);border:1px solid rgba(224,90,90,0.2);border-radius:10px;font-size:12px;font-family:var(--font-mono);color:#e07070;}
+
+  /* RECALL */
+  #s-recall{background:var(--bg);}
+  .recall-area{flex:1;padding:2rem;display:flex;flex-direction:column;max-width:820px;margin:0 auto;width:100%;}
+  .recall-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:4px;}
+  .recall-sub{font-size:13px;color:var(--text3);font-family:var(--font-mono);margin-bottom:1.5rem;}
+  .recall-textarea{flex:1;width:100%;min-height:340px;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:1.5rem;resize:none;outline:none;font-family:var(--font-serif);font-size:18px;line-height:1.8;color:var(--text);transition:border 0.15s;}
+  .recall-textarea:focus{border-color:var(--accent);}
+  .recall-textarea::placeholder{color:var(--text3);}
+  .recall-footer{display:flex;align-items:center;justify-content:space-between;margin-top:1rem;}
+  .word-stats{display:flex;gap:1.5rem;}
+  .word-stat{font-family:var(--font-mono);font-size:12px;color:var(--text3);}
+  .word-stat strong{color:var(--text2);}
+  .timer-bar-wrap{height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+  .timer-bar{height:100%;background:var(--accent);transition:width 1s linear;border-radius:2px;}
+  .timer-bar.urgent{background:var(--red);}
+
+  /* RESULT */
+  #s-result{background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(124,92,191,0.15) 0%,transparent 60%),var(--bg);padding:2rem;align-items:center;}
+  .result-inner{max-width:760px;width:100%;}
+  .score-hero{text-align:center;padding:3rem 2rem;background:var(--bg2);border:1px solid var(--border2);border-radius:24px;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+  .score-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 50% 120%,rgba(124,92,191,0.15),transparent);pointer-events:none;}
+  .grade-ring{width:120px;height:120px;border-radius:50%;margin:0 auto 1.5rem;display:flex;align-items:center;justify-content:center;border:3px solid var(--accent);background:rgba(124,92,191,0.1);font-family:var(--font-serif);font-size:56px;font-weight:300;color:var(--accent3);}
+  .score-num{font-family:var(--font-mono);font-size:72px;font-weight:500;color:var(--text);line-height:1;}
+  .score-denom{font-family:var(--font-mono);font-size:24px;color:var(--text3);}
+  .insight-text{font-size:15px;color:var(--text2);max-width:480px;margin:1rem auto 0;line-height:1.7;font-family:var(--font-serif);font-style:italic;}
+  .xp-banner{display:flex;align-items:center;gap:12px;background:rgba(240,192,96,0.08);border:1px solid rgba(240,192,96,0.2);border-radius:14px;padding:1rem 1.25rem;margin-bottom:1.5rem;}
+  .xp-text{font-size:14px;color:var(--text2);}
+  .xp-text strong{color:var(--gold2);}
+  .criteria-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+  .crit-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;}
+  .crit-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .crit-name{font-size:12px;font-family:var(--font-mono);color:var(--text2);letter-spacing:0.05em;}
+  .crit-score{font-size:13px;font-family:var(--font-mono);color:var(--accent3);}
+  .crit-bar-track{height:4px;background:var(--border2);border-radius:2px;overflow:hidden;}
+  .crit-bar{height:100%;border-radius:2px;}
+  .feedback-tabs{display:flex;gap:4px;margin-bottom:1rem;}
+  .ftab{padding:8px 16px;border-radius:100px;font-size:12px;font-family:var(--font-mono);background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all 0.15s;}
+  .ftab.active{background:rgba(124,92,191,0.2);border-color:var(--accent);color:var(--accent3);}
+  .feedback-panel{display:none;}
+  .feedback-panel.active{display:block;}
+  .feedback-block{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1rem;}
+  .fb-icon{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px;}
+  .fb-icon.good{background:var(--green);}
+  .fb-icon.partial{background:var(--amber);}
+  .fb-icon.miss{background:var(--red);}
+  .fb-label{font-size:11px;font-family:var(--font-mono);letter-spacing:0.08em;color:var(--text3);margin-bottom:6px;display:flex;align-items:center;}
+  .fb-text{font-size:14px;color:var(--text2);line-height:1.65;}
+  .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .compare-col{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;}
+  .compare-label{font-size:11px;font-family:var(--font-mono);color:var(--text3);letter-spacing:0.08em;margin-bottom:10px;text-transform:uppercase;}
+  .compare-text{font-family:var(--font-serif);font-size:14px;color:var(--text2);line-height:1.7;}
+
+  /* DASHBOARD */
+  #s-dash{background:var(--bg);padding:2rem;align-items:center;}
+  .dash-inner{max-width:760px;width:100%;}
+  .metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+  .metric-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;}
+  .metric-val{font-size:32px;font-weight:700;color:var(--accent3);font-family:var(--font-mono);}
+  .metric-lbl{font-size:11px;color:var(--text3);font-family:var(--font-mono);letter-spacing:0.08em;margin-top:4px;}
+  .history-list{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:1.5rem;}
+  .history-row{display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;border-bottom:1px solid var(--border);}
+  .history-row:last-child{border-bottom:none;}
+  .hist-grade{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:14px;font-weight:600;flex-shrink:0;}
+  .hist-info{flex:1;}
+  .hist-type{font-size:13px;color:var(--text);}
+  .hist-meta{font-size:11px;color:var(--text3);font-family:var(--font-mono);margin-top:2px;}
+  .hist-score{font-family:var(--font-mono);font-size:18px;color:var(--accent3);}
+  .badges-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;margin-bottom:1.5rem;}
+  .badge-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center;}
+  .badge-item.earned{border-color:rgba(240,192,96,0.3);background:rgba(240,192,96,0.05);}
+  .badge-emoji{font-size:28px;display:block;margin-bottom:6px;}
+  .badge-name{font-size:11px;font-family:var(--font-mono);color:var(--text3);}
+  .badge-item.earned .badge-name{color:var(--gold2);}
+  .progress-chart{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1.5rem;}
+  .chart-label{font-size:11px;font-family:var(--font-mono);color:var(--text3);letter-spacing:0.08em;margin-bottom:1rem;text-transform:uppercase;}
+  .mini-bars{display:flex;align-items:flex-end;gap:6px;height:80px;}
+  .mini-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .mini-bar{width:100%;border-radius:3px 3px 0 0;}
+  .mini-bar-lbl{font-size:10px;font-family:var(--font-mono);color:var(--text3);}
+  .level-pill{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:100px;background:rgba(240,192,96,0.1);border:1px solid rgba(240,192,96,0.2);font-size:12px;font-family:var(--font-mono);color:var(--gold2);}
+  @media(max-width:500px){.criteria-grid,.compare-grid,.metrics-grid{grid-template-columns:1fr}.badges-grid{grid-template-columns:repeat(2,1fr)}.config-grid{grid-template-columns:1fr}}
+</style>
+
+<h2 class="sr-only">RecallWrite — memory training app with built-in passages</h2>
+
+<!-- HOME -->
+<div id="s-home" class="screen active">
+  <div class="home-badge"><span class="badge-dot"></span>No API Key Required</div>
+  <h1 class="home-title">RecallWrite</h1>
+  <p class="home-sub">Read. Remember. Rewrite. 50+ built-in passages across 8 categories. No signup, no API key — just train your memory.</p>
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-num" id="hs-sessions">0</div><div class="stat-lbl">Sessions</div></div>
+    <div class="stat-item"><div class="stat-num" id="hs-avg">—</div><div class="stat-lbl">Avg Score</div></div>
+    <div class="stat-item"><div class="stat-num" id="hs-streak">0</div><div class="stat-lbl">Streak</div></div>
+    <div class="stat-item"><div class="stat-num" id="hs-xp">0</div><div class="stat-lbl">XP</div></div>
+  </div>
+  <div class="config-card">
+    <div class="config-grid">
+      <div class="config-group">
+        <label>Difficulty</label>
+        <div class="seg-group" id="sg-diff">
+          <div class="seg sel" data-val="easy">Easy</div>
+          <div class="seg" data-val="medium">Medium</div>
+          <div class="seg" data-val="hard">Hard</div>
+          <div class="seg" data-val="expert">Expert</div>
+        </div>
+      </div>
+      <div class="config-group">
+        <label>Category</label>
+        <div class="seg-group" id="sg-type">
+          <div class="seg sel" data-val="story">Stories</div>
+          <div class="seg" data-val="history">History</div>
+          <div class="seg" data-val="science">Science</div>
+          <div class="seg" data-val="business">Business</div>
+          <div class="seg" data-val="law">Law</div>
+          <div class="seg" data-val="upsc">UPSC</div>
+          <div class="seg" data-val="medical">Medical</div>
+          <div class="seg" data-val="random">Random</div>
+        </div>
+      </div>
+      <div class="config-group">
+        <label>Read Time</label>
+        <div class="seg-group" id="sg-rtime">
+          <div class="seg sel" data-val="30">30s</div>
+          <div class="seg" data-val="60">60s</div>
+          <div class="seg" data-val="90">90s</div>
+        </div>
+      </div>
+      <div class="config-group">
+        <label>Recall Time</label>
+        <div class="seg-group" id="sg-recall">
+          <div class="seg" data-val="60">60s</div>
+          <div class="seg sel" data-val="90">90s</div>
+          <div class="seg" data-val="120">120s</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="btn-primary" id="btn-start">Begin Session <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div style="margin-top:1.5rem;"><button class="btn-ghost" onclick="goTo('s-dash')">View Dashboard →</button></div>
+</div>
+
+<!-- READ -->
+<div id="s-read" class="screen">
+  <nav class="nav">
+    <div class="nav-logo">Recall<span>Write</span></div>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <div class="phase-label">READING PHASE</div>
+      <div class="timer-ring">
+        <svg viewBox="0 0 56 56" width="56" height="56"><circle class="track" cx="28" cy="28" r="24"/><circle class="prog" id="read-prog" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="0"/></svg>
+        <div class="timer-num" id="read-timer">30</div>
+      </div>
+    </div>
+  </nav>
+  <div class="read-content">
+    <div class="passage-box" id="passage-box">
+      <div class="passage-meta">
+        <span class="passage-tag" id="ptag-type">Story</span>
+        <span class="passage-tag" id="ptag-diff">Easy</span>
+        <span class="passage-tag" id="ptag-num">#1</span>
+      </div>
+      <div class="passage-text" id="passage-text"></div>
+      <div class="warn-banner"><span>⚠</span> Read carefully — only your memory counts.</div>
+    </div>
+  </div>
+</div>
+
+<!-- RECALL -->
+<div id="s-recall" class="screen">
+  <nav class="nav">
+    <div class="nav-logo">Recall<span>Write</span></div>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <div class="phase-label">RECALL PHASE</div>
+      <div class="timer-ring">
+        <svg viewBox="0 0 56 56" width="56" height="56"><circle class="track" cx="28" cy="28" r="24"/><circle class="prog" id="recall-prog" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="0"/></svg>
+        <div class="timer-num" id="recall-timer">90</div>
+      </div>
+    </div>
+  </nav>
+  <div class="timer-bar-wrap"><div class="timer-bar" id="recall-bar" style="width:100%;"></div></div>
+  <div class="recall-area">
+    <div class="recall-title">What do you remember?</div>
+    <div class="recall-sub">Rewrite everything you recall — meaning matters more than exact words.</div>
+    <textarea class="recall-textarea" id="recall-input" placeholder="Start writing what you remember from the passage..." autocomplete="off" spellcheck="false"></textarea>
+    <div class="recall-footer">
+      <div class="word-stats">
+        <div class="word-stat">Words: <strong id="wc">0</strong></div>
+        <div class="word-stat">Chars: <strong id="cc">0</strong></div>
+      </div>
+      <button class="btn-primary" id="btn-submit" style="padding:10px 24px;font-size:13px;">Submit Early</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="s-result" class="screen">
+  <nav class="nav">
+    <div class="nav-logo">Recall<span>Write</span></div>
+    <div style="display:flex;gap:4px;">
+      <button class="nav-btn" onclick="goTo('s-home')">New Session</button>
+      <button class="nav-btn" onclick="goTo('s-dash')">Dashboard</button>
+    </div>
+  </nav>
+  <div class="result-inner" style="padding-top:2rem;">
+    <div class="xp-banner"><div style="font-size:24px;">⚡</div><div class="xp-text">You earned <strong id="xp-earned">0 XP</strong> — <span id="xp-msg">Keep training!</span></div></div>
+    <div class="score-hero">
+      <div class="grade-ring" id="grade-ring">A</div>
+      <div><span class="score-num" id="score-num">85</span><span class="score-denom">/100</span></div>
+      <div class="insight-text" id="insight-text"></div>
+    </div>
+    <div class="criteria-grid" id="crit-grid"></div>
+    <div class="feedback-tabs">
+      <div class="ftab active" data-tab="feedback">Feedback</div>
+      <div class="ftab" data-tab="compare">Side-by-Side</div>
+    </div>
+    <div class="feedback-panel active" id="fp-feedback">
+      <div class="feedback-block"><div class="fb-label"><span class="fb-icon good"></span>REMEMBERED WELL</div><div class="fb-text" id="fb-good"></div></div>
+      <div class="feedback-block"><div class="fb-label"><span class="fb-icon partial"></span>PARTIALLY RECALLED</div><div class="fb-text" id="fb-partial"></div></div>
+      <div class="feedback-block"><div class="fb-label"><span class="fb-icon miss"></span>MISSED</div><div class="fb-text" id="fb-miss"></div></div>
+    </div>
+    <div class="feedback-panel" id="fp-compare">
+      <div class="compare-grid">
+        <div class="compare-col"><div class="compare-label">Original Passage</div><div class="compare-text" id="compare-orig"></div></div>
+        <div class="compare-col"><div class="compare-label">Your Recall</div><div class="compare-text" id="compare-user"></div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1.5rem;justify-content:center;">
+      <button class="btn-primary" onclick="startSession()">Train Again</button>
+      <button class="btn-ghost" onclick="goTo('s-dash')">Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="s-dash" class="screen">
+  <nav class="nav">
+    <div class="nav-logo">Recall<span>Write</span></div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="nav-btn" onclick="goTo('s-home')">← Home</button>
+      <div class="level-pill">⭐ Lv <span id="user-level">1</span></div>
+    </div>
+  </nav>
+  <div class="dash-inner" style="padding-top:2rem;">
+    <div style="font-size:28px;font-weight:700;margin-bottom:4px;">Your Progress</div>
+    <div style="font-size:13px;color:var(--text3);font-family:var(--font-mono);margin-bottom:2rem;" id="dash-sub">Start your first session to see stats.</div>
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-val" id="d-avg">—</div><div class="metric-lbl">Avg Score</div></div>
+      <div class="metric-card"><div class="metric-val" id="d-best">—</div><div class="metric-lbl">Best Score</div></div>
+      <div class="metric-card"><div class="metric-val" id="d-streak">0</div><div class="metric-lbl">Day Streak 🔥</div></div>
+      <div class="metric-card"><div class="metric-val" id="d-total">0</div><div class="metric-lbl">Sessions</div></div>
+      <div class="metric-card"><div class="metric-val" id="d-xp">0</div><div class="metric-lbl">Total XP ⚡</div></div>
+      <div class="metric-card"><div class="metric-val" id="d-level">1</div><div class="metric-lbl">Level</div></div>
+    </div>
+    <div class="progress-chart" id="progress-chart" style="display:none;">
+      <div class="chart-label">Score History</div>
+      <div class="mini-bars" id="mini-bars"></div>
+    </div>
+    <div style="font-size:11px;font-family:var(--font-mono);color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:1rem;">Achievements</div>
+    <div class="badges-grid" id="badges-grid"></div>
+    <div style="font-size:11px;font-family:var(--font-mono);color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:1rem;">Recent Sessions</div>
+    <div class="history-list" id="history-list"><div style="padding:2rem;text-align:center;color:var(--text3);font-family:var(--font-mono);font-size:13px;">No sessions yet.</div></div>
+    <div style="margin-top:1.5rem;text-align:center;"><button class="btn-primary" onclick="startSession()">Start Training</button></div>
+  </div>
+</div>
+
+<script>
+// ══════ PASSAGES DATABASE ══════
+const PASSAGES = {
+  story:[
+    {text:"A young girl named Priya discovered an old brass compass in her grandmother's attic in Pune. The compass had no markings — only a single arrow that spun freely. When Priya held it outside, the arrow pointed not north but toward the banyan tree at the edge of the garden. Beneath its roots, wrapped in a faded red cloth, she found a tin box containing three dried flowers, two rupee coins from 1952, and a handwritten note reading: 'Water remembers the shape of every vessel.' She never understood the note, but she kept the tin box on her desk for the rest of her life.",diff:"easy"},
+    {text:"Marcus had been a lighthouse keeper on the Cornish coast for thirty-one years when the automated system finally replaced him in March. On his last night, he climbed the iron stairs one final time, lit the lamp manually despite the automation, and sat watching the beam sweep across the water. A fishing trawler he did not recognize passed slowly below. The captain waved. Marcus waved back. In his logbook he wrote: 'Final entry. Wind NNW at 14 knots. Visibility 9 miles. All vessels accounted for.' He placed the logbook on the table, set the pen beside it, and walked down the stairs without looking back.",diff:"medium"},
+    {text:"In 1987, a Soviet chess grandmaster named Dimitri Volkov refused to play his scheduled match against an American opponent during a tournament in Reykjavik. The reason he gave was that his opponent, James Caldwell, had worn a red shirt to the previous game — the same shade of red as the Soviet flag — which Volkov considered a deliberate psychological provocation. Tournament officials ruled that Volkov must forfeit the match. Caldwell, who had simply grabbed a shirt from his suitcase that morning without thinking, won by default and went on to reach the semi-finals. Volkov never competed internationally again.",diff:"hard"},
+    {text:"The methane lakes of Titan, Saturn's largest moon, behave unlike any liquid known on Earth. They do not evaporate in the conventional sense because Titan's atmospheric pressure — 1.5 times that of Earth at sea level — suppresses rapid phase change. Instead, the lakes slowly exchange methane molecules with the thick nitrogen-methane atmosphere above them through a process analogous to, but chemically distinct from, terrestrial evaporation. Radar altimetry data from the Cassini spacecraft revealed that the largest of these lakes, Kraken Mare, spans approximately 400,000 square kilometers — larger than the Caspian Sea — and reaches estimated depths of 300 meters in its northern basin.",diff:"expert"},
+  ],
+  history:[
+    {text:"The Great Fire of London began on 2 September 1666 in a bakery on Pudding Lane. Fanned by strong easterly winds, it burned for four days and destroyed 13,200 houses, 87 churches, and most of the medieval city. Remarkably, only six deaths were officially recorded, though historians believe the actual toll was higher. The fire led directly to the creation of London's first building codes, which required new structures to be built from brick or stone rather than timber. Sir Christopher Wren was commissioned to redesign much of the city, including St. Paul's Cathedral, which took 35 years to complete.",diff:"easy"},
+    {text:"During the Battle of Midway in June 1942, American codebreakers at Station HYPO in Pearl Harbor had already deciphered Japanese naval communications enough to know that 'AF' — the target of the planned Japanese offensive — referred to Midway Atoll. To confirm this, Commander Joseph Rochefort suggested that Midway broadcast an unencoded radio message reporting a freshwater shortage. Within days, Japanese signals repeated the report, confirming that AF was indeed Midway. Admiral Chester Nimitz used this intelligence to position three American carriers in ambush. The subsequent battle sank four Japanese fleet carriers and turned the tide of the Pacific War.",diff:"medium"},
+    {text:"The Partition of Bengal in 1905 by Viceroy Lord Curzon divided the province along religious lines, separating the predominantly Muslim eastern section from the Hindu-majority west. Curzon argued the division was an administrative necessity given Bengal's population of 78 million, but Indian nationalists viewed it as a deliberate attempt to weaken the independence movement by inflaming Hindu-Muslim tensions. The Swadeshi movement emerged in direct response, encouraging Indians to boycott British goods and manufacture their own. Mass protests, public bonfires of foreign cloth, and the singing of Vande Mataram became common. The partition was reversed in 1911, but it permanently accelerated the trajectory toward independence.",diff:"hard"},
+    {text:"The Athenian practice of ostracism, formalized around 487 BCE, allowed citizens to vote annually on whether any individual posed a sufficient danger to the democracy to warrant ten years of exile. Each citizen scratched the name of the person they wished to banish onto a pottery shard called an ostrakon. If at least 6,000 votes were cast in a single session and one name received a plurality, that individual was given ten days to leave Attica. Crucially, ostracism carried no criminal conviction — the exile retained all property and citizenship rights and could return after the decade elapsed. The system was used roughly fifteen times before falling into disuse around 416 BCE.",diff:"expert"},
+  ],
+  science:[
+    {text:"Photosynthesis is the process by which plants convert sunlight into food. Inside the chloroplasts of plant cells, chlorophyll — the green pigment — absorbs light energy, primarily from red and blue wavelengths. This energy is used to split water molecules, releasing oxygen as a byproduct. The captured energy then powers the conversion of carbon dioxide from the air into glucose, which the plant uses for growth and respiration. A single mature oak tree can absorb around 48 pounds of carbon dioxide per year and produce enough oxygen for two human beings.",diff:"easy"},
+    {text:"Crows belong to the genus Corvus and demonstrate tool use, delayed gratification, and facial recognition — capabilities once considered uniquely human. In controlled experiments, New Caledonian crows fashioned hooked tools from straight wire to retrieve food from tubes, a task requiring both planning and manual dexterity. Rooks, another corvid species, solved eight-step sequential puzzles to obtain food, adapting their strategy when individual steps were blocked. Neurologically, corvid brains lack the six-layered neocortex found in mammals, yet they produce equivalent cognitive outputs through a differently structured pallium — suggesting that intelligence can arise through multiple architectural pathways.",diff:"medium"},
+    {text:"Quantum entanglement describes a phenomenon in which two or more particles become correlated such that the quantum state of each cannot be described independently of the others, regardless of the distance separating them. When a measurement is performed on one particle — collapsing its superposition into a definite state — the entangled partner instantaneously reflects a correlated outcome. This does not permit faster-than-light communication because the measurement results are random; the correlation only becomes apparent when the two sets of results are compared through classical channels. Einstein famously called this 'spukhafte Fernwirkung' — spooky action at a distance — and spent years attempting to explain it through hidden variable theories, efforts ultimately disproved by Bell's theorem in 1964.",diff:"hard"},
+    {text:"Magnetohydrodynamic turbulence in the solar wind creates a power spectrum that closely follows Kolmogorov's -5/3 law across inertial scales, transitioning to steeper spectral indices near the ion gyroradius where kinetic effects become dominant. This transition, occurring at frequencies between 0.1 and 1 Hz at 1 AU, marks the boundary between MHD and sub-ion scale turbulence. Observations from the Parker Solar Probe at perihelion distances below 0.2 AU have revealed anomalously high Alfvénic fluctuations — structures called switchbacks — where the magnetic field briefly reverses direction along the radial component. Their origin remains debated, with competing models attributing them to interchange reconnection near the solar surface or to velocity shear-driven instabilities in the nascent solar wind.",diff:"expert"},
+  ],
+  business:[
+    {text:"Starbucks was founded in Seattle in 1971 by three partners: Jerry Baldwin, Zev Siegl, and Gordon Bowker. For its first decade, the company sold only coffee beans and equipment, not prepared drinks. Howard Schultz joined as director of marketing in 1982 and, after visiting Italy, proposed transforming the stores into espresso bars modeled on Italian coffee culture. The founders rejected his idea. Schultz left to start his own chain, Il Giornale, in 1985. Two years later, when the original Starbucks founders decided to sell, Schultz purchased the company for 3.8 million dollars and rebranded it under the Starbucks name, beginning its expansion into the global brand it is today.",diff:"easy"},
+    {text:"The concept of 'minimum viable product,' or MVP, was popularized by entrepreneur Eric Ries in his 2011 book 'The Lean Startup.' An MVP is the simplest version of a product that can be released to early customers to test core assumptions with minimal resources. The goal is not to build a finished product but to gather validated learning as efficiently as possible. Dropbox's first MVP was not a product at all — it was a three-minute explainer video showing how the software would work. When overnight signups jumped from 5,000 to 75,000, the founders had proof of demand before writing a single line of production code.",diff:"medium"},
+    {text:"The Dutch East India Company, established by charter of the Dutch States-General in March 1602, is widely regarded as the world's first publicly traded company. It issued shares to the public through the Amsterdam Stock Exchange — which it also helped establish — and operated as a quasi-governmental entity with the legal authority to wage war, imprison and execute convicts, negotiate treaties, and strike its own coins. At its peak in the mid-17th century, the VOC commanded a fleet of 150 merchant ships, 40 warships, and 50,000 employees. Its inflation-adjusted market capitalization at peak value in 1637 is estimated at approximately 78 million guilders, equivalent to roughly 7.9 trillion US dollars in 2023 terms.",diff:"hard"},
+    {text:"Network effects in platform economics are classified along multiple axes: same-side versus cross-side, local versus global, and positive versus negative. A same-side positive network effect occurs when additional users of one type directly increase utility for existing users of the same type — as in communication networks where each new user expands the reachable audience. Cross-side effects link distinct user groups: card payment networks exhibit positive cross-side effects because more cardholders attract more merchants, and vice versa, creating a self-reinforcing loop. However, negative same-side effects — congestion externalities — emerge when platform density reduces individual value, as seen in ridesharing markets where driver oversupply depresses per-driver earnings. Optimal platform strategy requires calibrating subsidies and friction mechanisms to balance these competing force vectors.",diff:"expert"},
+  ],
+  law:[
+    {text:"A contract requires four essential elements to be legally enforceable: offer, acceptance, consideration, and intention to create legal relations. An offer is a clear proposal made by one party to another. Acceptance must be unconditional and communicated to the offeror. Consideration refers to something of value exchanged by both parties — it need not be money but must be real. Finally, both parties must intend their agreement to be legally binding. Agreements between family members are often presumed not to meet this final requirement, while commercial agreements are presumed to satisfy it.",diff:"easy"},
+    {text:"The doctrine of promissory estoppel prevents a party from going back on a clear and unambiguous promise when the other party has reasonably relied on that promise to their detriment, even in the absence of formal consideration. The principle was articulated in the English case Central London Property Trust v High Trees House [1947], where Lord Denning held that a landlord who had promised to accept reduced rent during wartime could not later claim the full amount for the period during which the promise was operative. Promissory estoppel operates as a shield rather than a sword — it can be used as a defence against a claim but generally cannot found an independent cause of action under English law.",diff:"medium"},
+    {text:"The privilege against self-incrimination, enshrined in the Fifth Amendment to the United States Constitution, prohibits the government from compelling a person to be a witness against himself in a criminal matter. In Miranda v Arizona (1966), the Supreme Court held that the Fifth Amendment requires police to inform suspects in custody of their rights before interrogation — including the right to remain silent and the right to counsel — because the inherently coercive atmosphere of custodial interrogation threatens the voluntariness of any statement made. The Miranda warning itself is not constitutionally mandated in its precise wording; alternative procedures that adequately convey the underlying rights are permissible, as clarified in Dickerson v United States (2000).",diff:"hard"},
+    {text:"The principle of pacta sunt servanda — agreements must be kept — forms the foundational norm of international treaty law and is codified in Article 26 of the Vienna Convention on the Law of Treaties (1969). However, the doctrine of rebus sic stantibus provides a limited exception: a party may invoke a fundamental change of circumstances as grounds for terminating or withdrawing from a treaty if the change was not foreseen by the parties at the time of conclusion, if the existence of those circumstances constituted an essential basis of the parties' consent, and if the change radically transforms the extent of obligations still to be performed. Article 62 of the Vienna Convention codifies rebus sic stantibus but simultaneously restricts it, specifying that a change of circumstances may not be invoked as a ground for termination in treaties establishing boundaries.",diff:"expert"},
+  ],
+  upsc:[
+    {text:"The Indian Constitution was adopted on 26 November 1949 and came into force on 26 January 1950. It is the longest written constitution of any sovereign nation in the world. The original Constitution contained 395 articles organized into 22 parts and 8 schedules. Dr. B.R. Ambedkar chaired the Drafting Committee and is widely regarded as the principal architect of the Constitution. The Preamble declares India to be a Sovereign, Democratic Republic — words later amended by the 42nd Amendment in 1976 to include 'Socialist' and 'Secular.'",diff:"easy"},
+    {text:"The Non-Cooperation Movement, launched by Mahatma Gandhi in September 1920, was the first mass political campaign of the Indian National Congress against British rule. It called on Indians to surrender government-awarded titles, boycott civil services, courts, legislative councils, schools, and foreign goods, and to promote the use of homespun khadi cloth. The movement mobilized millions across caste and regional divisions. However, Gandhi called it off abruptly in February 1922 after a violent incident in Chauri Chaura, Uttar Pradesh, where protesters set fire to a police station killing 22 officers — a decision that drew criticism from many Congress leaders including Subhas Chandra Bose and Motilal Nehru.",diff:"medium"},
+    {text:"The Directive Principles of State Policy, enumerated in Part IV of the Indian Constitution (Articles 36–51), are non-justiciable guidelines directing the state toward social and economic goals. Borrowed conceptually from the Irish Constitution of 1937, they include directives to secure adequate livelihood, equal pay for equal work, free and compulsory education for children, and protection of the environment. Though not enforceable by courts, the Supreme Court has progressively read Directive Principles alongside Fundamental Rights to expand the scope of justiciable rights — most notably in Olga Tellis v Bombay Municipal Corporation (1985), where the right to livelihood was held to be implicit in Article 21.",diff:"hard"},
+    {text:"Cooperative federalism in India operates through constitutional provisions that assign concurrent jurisdiction over specified subjects in the Seventh Schedule and through intergovernmental institutions such as the Inter-State Council established under Article 263. The Finance Commission, constituted under Article 280 every five years, recommends the vertical devolution of taxes between the Centre and states and the horizontal distribution among states, using weighted criteria including population, area, forest cover, tax effort, and fiscal discipline. The Fifteenth Finance Commission (2021–26) introduced the use of 2011 Census data for population-based weightage, controversially departing from the long-standing use of 1971 figures, which had provided implicit protection to states that had successfully reduced population growth rates.",diff:"expert"},
+  ],
+  medical:[
+    {text:"The human heart beats approximately 100,000 times per day, pumping about 5 liters of blood per minute through roughly 96,000 kilometers of blood vessels. The heart has four chambers: the right atrium receives deoxygenated blood from the body, the right ventricle pumps it to the lungs, the left atrium receives oxygenated blood from the lungs, and the left ventricle pumps it to the rest of the body. The sinoatrial node, located in the right atrium, acts as the heart's natural pacemaker, generating electrical signals that coordinate each heartbeat.",diff:"easy"},
+    {text:"Type 2 diabetes mellitus results from a combination of insulin resistance in peripheral tissues and progressive beta-cell dysfunction in the pancreas. In the early stages, the pancreas compensates for insulin resistance by secreting more insulin, maintaining near-normal blood glucose. Over time, however, beta-cell mass and function decline — partly due to glucotoxicity, lipotoxicity, and chronic low-grade inflammation — and the compensatory hyperinsulinemia can no longer prevent hyperglycemia. HbA1c, which reflects average blood glucose over the preceding 8–12 weeks by measuring glycated hemoglobin, is the standard diagnostic and monitoring marker. A reading of 6.5% or above on two separate occasions confirms diabetes.",diff:"medium"},
+    {text:"The blood-brain barrier is formed primarily by specialized brain endothelial cells connected by tight junctions composed of claudin-5, occludin, and zonula occludens proteins. These tight junctions restrict paracellular diffusion of most polar molecules, ions, and large proteins, while selectively permitting transcellular transport of lipid-soluble molecules and those recognized by specific carrier proteins such as GLUT-1 for glucose and LAT-1 for large neutral amino acids. Pericytes and astrocytic endfeet surrounding the capillaries contribute to barrier induction and maintenance. Disruption of the blood-brain barrier occurs in conditions including bacterial meningitis, stroke, multiple sclerosis, and traumatic brain injury — events that allow peripheral immune cells and potentially neurotoxic molecules to enter the CNS.",diff:"hard"},
+    {text:"The pathophysiology of sepsis involves a dysregulated host response to infection that simultaneously activates pro-inflammatory and counter-regulatory anti-inflammatory pathways, resulting in immune paralysis alongside tissue injury. Endothelial dysfunction drives microvascular leak, interstitial oedema, and impaired oxygen delivery at the cellular level — a state of cytopathic hypoxia in which mitochondria fail to utilize available oxygen. The Surviving Sepsis Campaign guidelines recommend a bundle of interventions within the first hour of recognition: obtaining blood cultures before antimicrobials, administering broad-spectrum antibiotics, measuring lactate, and providing 30 mL/kg crystalloid bolus for hypotension or lactate ≥4 mmol/L. Vasopressor therapy targeting a mean arterial pressure ≥65 mmHg is initiated when fluid resuscitation fails to restore adequate perfusion pressure.",diff:"expert"},
+  ],
+  random:[
+    {text:"The smell of rain on dry earth has a name: petrichor. It was coined in 1964 by two Australian researchers, Isabel Joy Bear and Richard Thomas, who combined the Greek words 'petra' (stone) and 'ichor' (the fluid that flows in the veins of the gods in Greek mythology). The scent comes mainly from geosmin, a compound produced by soil bacteria called Streptomyces, which is released into the air when raindrops strike the ground. Humans are extraordinarily sensitive to geosmin — we can detect it at concentrations as low as 5 parts per trillion, far below most other chemical detectors.",diff:"easy"},
+    {text:"The Voynich manuscript is a handwritten codex dating to the early 15th century whose language, script, and content have resisted all attempts at decipherment since its modern rediscovery by rare book dealer Wilfrid Voynich in 1912. Carbon dating places its creation between 1404 and 1438. The manuscript contains 240 pages of text accompanied by detailed illustrations of unidentified plants, astronomical diagrams, nude figures, and what appear to be pharmaceutical preparations. Statistical analysis confirms that its text follows patterns consistent with a natural language — including Zipf's law distribution of word frequencies — yet no scholar has produced a verifiable translation of any section, and the identity of its author remains entirely unknown.",diff:"medium"},
+    {text:"Linguistic relativity, in its moderate form, proposes that the structure and vocabulary of one's native language habitually direct perception and cognition without absolutely determining it. Evidence for this position includes studies showing that speakers of languages with grammatical gender assign personality characteristics to objects consistent with that gender — German speakers, for whom the word 'bridge' is feminine, describe bridges as elegant and beautiful, while Spanish speakers, for whom it is masculine, describe them as strong and sturdy. Similarly, languages that encode cardinal directions rather than egocentric spatial terms (left/right) produce speakers with measurably superior absolute spatial orientation. The hypothesis does not claim thought is impossible without language but that habitual linguistic categories create cognitive grooves of varying depth.",diff:"hard"},
+    {text:"Epigenetic inheritance — the transmission of phenotypic characteristics across generations through mechanisms other than DNA sequence variation — challenges traditional conceptions of heredity by demonstrating that acquired chromatin states can persist through meiosis under certain conditions. In plants, transposon silencing via RNA-directed DNA methylation is robustly transgenerational. In mammals, the evidence is more contested: documented cases include the Dutch Hunger Winter cohort, in which nutritional deprivation of pregnant women during 1944–45 was associated with increased rates of metabolic syndrome in their children and, more controversially, grandchildren, with corresponding differences in methylation patterns at imprinted loci including IGF2. The mechanistic routes permitting germline transmission of somatic epigenetic states in mammals remain incompletely characterized.",diff:"expert"},
+  ]
+};
+
+// ══════ SCORING ENGINE ══════
+function scoreRecall(original, userText) {
+  if (!userText || userText.trim().length < 5) {
+    return { overall: 0, grade: 'D', meaning: 0, facts: 0, keywords: 0, sequence: 0, detail: 0,
+      good: 'Nothing was written.', partial: 'No partial recall detected.', missed: 'The entire passage was missed.',
+      insight: 'You did not write anything. Try reading more slowly and focusing on the key ideas.' };
+  }
+
+  const origWords = tokenize(original);
+  const userWords = tokenize(userText);
+  const origSentences = original.split(/[.!?]+/).filter(s => s.trim().length > 3);
+  const userSentences = userText.split(/[.!?]+/).filter(s => s.trim().length > 3);
+
+  // Extract key terms (nouns, numbers, proper nouns, dates)
+  const keyTerms = extractKeyTerms(original);
+  const userKeyTerms = extractKeyTerms(userText);
+
+  // 1. Meaning preservation (40%) — overall vocabulary overlap + sentence coverage
+  const overlapRatio = jaccardSimilarity(origWords, userWords);
+  const sentenceCoverage = sentenceRecallScore(origSentences, userSentences);
+  const meaningScore = Math.round(Math.min(100, (overlapRatio * 55 + sentenceCoverage * 45)));
+
+  // 2. Key facts (25%) — numbers, dates, proper nouns matched
+  const factsMatched = keyTerms.facts.filter(f => userText.toLowerCase().includes(f.toLowerCase())).length;
+  const factsScore = keyTerms.facts.length > 0 ? Math.round((factsMatched / keyTerms.facts.length) * 100) : 70;
+
+  // 3. Keywords (15%)
+  const kwMatched = keyTerms.keywords.filter(k => userWords.some(w => w === k || stemMatch(w, k))).length;
+  const keywordsScore = keyTerms.keywords.length > 0 ? Math.round((kwMatched / keyTerms.keywords.length) * 100) : 65;
+
+  // 4. Sequence (10%) — order of key terms preserved
+  const sequenceScore = scoreSequence(keyTerms.keywords, userText);
+
+  // 5. Detail retention (10%)
+  const detailTerms = keyTerms.details;
+  const detailMatched = detailTerms.filter(d => userText.toLowerCase().includes(d.toLowerCase())).length;
+  const detailScore = detailTerms.length > 0 ? Math.round((detailMatched / detailTerms.length) * 100) : 60;
+
+  const overall = Math.round(
+    meaningScore * 0.40 + factsScore * 0.25 + keywordsScore * 0.15 +
+    sequenceScore * 0.10 + detailScore * 0.10
+  );
+
+  const grade = overall >= 95 ? 'S' : overall >= 80 ? 'A' : overall >= 65 ? 'B' : overall >= 45 ? 'C' : 'D';
+
+  // Generate feedback
+  const goodItems = [], partialItems = [], missedItems = [];
+  keyTerms.keywords.forEach(k => {
+    if (userWords.some(w => w === k || stemMatch(w, k))) goodItems.push(k);
+    else if (userText.toLowerCase().includes(k.slice(0,4))) partialItems.push(k);
+    else missedItems.push(k);
+  });
+  keyTerms.facts.forEach(f => {
+    if (userText.toLowerCase().includes(f.toLowerCase())) goodItems.push(f);
+    else missedItems.push(f);
+  });
+
+  const good = goodItems.length > 0 ? `You successfully recalled: ${goodItems.slice(0,6).join(', ')}.` : 'Core vocabulary was not recalled.';
+  const partial = partialItems.length > 0 ? `Partially recalled: ${partialItems.slice(0,4).join(', ')}.` : 'No partial recalls detected.';
+  const missed = missedItems.length > 0 ? `Key items missed: ${missedItems.slice(0,6).join(', ')}.` : 'Nothing significant was missed — great recall!';
+
+  const insights = [
+    overall >= 85 ? 'Excellent semantic retention — you preserved the core meaning effectively.' : '',
+    meaningScore < 50 ? 'Focus on capturing the main idea first, then add details.' : '',
+    factsScore < 50 ? 'You missed specific facts like numbers, names, and dates — try associating them with vivid images.' : '',
+    keywordsScore >= 75 ? 'Strong keyword retention shows good vocabulary memory.' : 'Try repeating key terms mentally as you read.',
+    sequenceScore < 50 ? 'The order of events was partially lost — try creating a mental timeline as you read.' : '',
+  ].filter(Boolean);
+
+  return {
+    overall: Math.min(100, Math.max(0, overall)), grade,
+    meaning: meaningScore, facts: factsScore, keywords: keywordsScore,
+    sequence: sequenceScore, detail: detailScore,
+    good, partial, missed,
+    insight: insights[0] || 'Keep training to improve your recall speed and accuracy.'
+  };
+}
+
+function tokenize(text) {
+  return text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 3 &&
+    !['that','this','with','from','have','been','were','they','their','there','which','would','could','should','when','then','than','also','into','over','after','before','about','through'].includes(w));
+}
+
+function jaccardSimilarity(a, b) {
+  const setA = new Set(a), setB = new Set(b);
+  const intersection = [...setA].filter(x => setB.has(x)).length;
+  const union = new Set([...setA, ...setB]).size;
+  return union === 0 ? 0 : intersection / union;
+}
+
+function stemMatch(a, b) {
+  if (a.length < 4 || b.length < 4) return false;
+  return a.slice(0,4) === b.slice(0,4);
+}
+
+function extractKeyTerms(text) {
+  const words = text.split(/\s+/);
+  const facts = [];
+  const keywords = [];
+  const details = [];
+
+  // Numbers, years, percentages
+  words.forEach(w => {
+    if (/\d{4}/.test(w)) facts.push(w.replace(/[^0-9]/g,''));
+    else if (/^\d+/.test(w) && parseInt(w) > 1) facts.push(w.replace(/[^0-9.]/g,''));
+  });
+
+  // Proper nouns (capitalized words not at sentence start)
+  const capWords = text.match(/(?<![.!?]\s)(?<!\n)[A-Z][a-z]{2,}/g) || [];
+  capWords.forEach(w => { if (!['The','This','That','When','Where','How','What','After','Before','During','While','In','At','On','A'].includes(w)) facts.push(w); });
+
+  // Content words (frequent meaningful words)
+  const tokensAll = text.toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(w => w.length > 4);
+  const freq = {};
+  tokensAll.forEach(w => { freq[w] = (freq[w]||0)+1; });
+  const stopwords = new Set(['their','there','these','those','which','would','could','should','being','having','making','after','before','about','through','between','because','however','although','therefore','including','approximately','generally','particularly','specifically','subsequently','additionally']);
+  Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,15).forEach(([w]) => { if (!stopwords.has(w)) keywords.push(w); });
+
+  // Detail phrases (numbers with units, named entities)
+  const detailMatches = text.match(/\d+[\s,]+[a-zA-Z]+/g) || [];
+  detailMatches.forEach(d => details.push(d.trim().slice(0,20)));
+
+  return {
+    facts: [...new Set(facts)].slice(0,12),
+    keywords: [...new Set(keywords)].slice(0,15),
+    details: [...new Set(details)].slice(0,8)
+  };
+}
+
+function sentenceRecallScore(origSents, userSents) {
+  if (origSents.length === 0) return 50;
+  let matched = 0;
+  origSents.forEach(os => {
+    const osWords = new Set(tokenize(os));
+    const best = userSents.reduce((max, us) => {
+      const usWords = new Set(tokenize(us));
+      const inter = [...osWords].filter(w => usWords.has(w)).length;
+      const sim = osWords.size > 0 ? inter / osWords.size : 0;
+      return Math.max(max, sim);
+    }, 0);
+    if (best > 0.3) matched++;
+  });
+  return Math.round((matched / origSents.length) * 100);
+}
+
+function scoreSequence(keywords, userText) {
+  if (keywords.length < 2) return 75;
+  const positions = keywords.map(k => {
+    const idx = userText.toLowerCase().indexOf(k);
+    return idx === -1 ? null : idx;
+  }).filter(p => p !== null);
+  if (positions.length < 2) return 40;
+  let correct = 0;
+  for (let i = 1; i < positions.length; i++) { if (positions[i] > positions[i-1]) correct++; }
+  return Math.round((correct / (positions.length - 1)) * 100);
+}
+
+// ══════ STATE ══════
+const STORAGE_KEY = 'rw_noapi_v1';
+let state = { config: { diff:'easy', type:'story', rtime:30, recalltime:90 }, passage:'', passageIdx:0, history:[], xp:0, streak:0, lastDate:null, achievements:{} };
+
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {} }
+function loadState() { try { const d = localStorage.getItem(STORAGE_KEY); if(d) Object.assign(state, JSON.parse(d)); } catch(e) {} }
+
+// ══════ NAVIGATION ══════
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 's-dash') renderDash();
+  if (id === 's-home') updateHomeStats();
+}
+
+// ══════ SEGS ══════
+function initSegs() {
+  [['sg-diff','diff'],['sg-type','type'],['sg-rtime','rtime'],['sg-recall','recalltime']].forEach(([gid, key]) => {
+    document.getElementById(gid).querySelectorAll('.seg').forEach(seg => {
+      seg.addEventListener('click', () => {
+        seg.closest('.seg-group').querySelectorAll('.seg').forEach(s => s.classList.remove('sel'));
+        seg.classList.add('sel');
+        const v = seg.dataset.val;
+        state.config[key] = (key==='rtime'||key==='recalltime') ? parseInt(v) : v;
+      });
+    });
+  });
+}
+
+// ══════ PASSAGE SELECTION ══════
+function getPassage() {
+  const { type, diff } = state.config;
+  const pool = (PASSAGES[type] || PASSAGES.random).filter(p => p.diff === diff);
+  const all = pool.length > 0 ? pool : (PASSAGES[type] || PASSAGES.random);
+  const usedKey = `used_${type}_${diff}`;
+  let used = state[usedKey] || [];
+  const available = all.filter((_, i) => !used.includes(i));
+  const source = available.length > 0 ? available : all;
+  const idx = Math.floor(Math.random() * source.length);
+  const realIdx = all.indexOf(source[idx]);
+  used.push(realIdx);
+  if (used.length >= all.length) used = [];
+  state[usedKey] = used;
+  return { text: source[idx].text, idx: realIdx + 1, total: all.length };
+}
+
+// ══════ TIMERS ══════
+let readTimerID, recallTimerID;
+function startReadTimer(secs) {
+  const prog = document.getElementById('read-prog');
+  const num = document.getElementById('read-timer');
+  const circ = 150.8;
+  let rem = secs;
+  num.textContent = rem;
+  clearInterval(readTimerID);
+  readTimerID = setInterval(() => {
+    rem--;
+    num.textContent = rem;
+    prog.style.strokeDashoffset = circ * (1 - rem/secs);
+    if (rem <= 5) num.style.color = 'var(--red)';
+    if (rem <= 0) { clearInterval(readTimerID); startRecall(); }
+  }, 1000);
+}
+function startRecallTimer(secs) {
+  const prog = document.getElementById('recall-prog');
+  const num = document.getElementById('recall-timer');
+  const bar = document.getElementById('recall-bar');
+  const circ = 150.8;
+  let rem = secs;
+  num.textContent = rem;
+  clearInterval(recallTimerID);
+  recallTimerID = setInterval(() => {
+    rem--;
+    num.textContent = rem;
+    prog.style.strokeDashoffset = circ * (1 - rem/secs);
+    bar.style.width = (rem/secs*100) + '%';
+    if (rem <= 20) { num.style.color = 'var(--red)'; bar.classList.add('urgent'); }
+    if (rem <= 0) { clearInterval(recallTimerID); submitRecall(); }
+  }, 1000);
+}
+
+// ══════ SESSION ══════
+function startSession() {
+  const { text, idx, total } = getPassage();
+  state.passage = text;
+  document.getElementById('passage-text').textContent = text;
+  document.getElementById('ptag-type').textContent = state.config.type.charAt(0).toUpperCase() + state.config.type.slice(1);
+  document.getElementById('ptag-diff').textContent = state.config.diff.charAt(0).toUpperCase() + state.config.diff.slice(1);
+  document.getElementById('ptag-num').textContent = `#${idx} of ${total}`;
+  document.getElementById('read-timer').style.color = 'var(--accent3)';
+  goTo('s-read');
+  startReadTimer(state.config.rtime);
+}
+
+function startRecall() {
+  document.getElementById('recall-input').value = '';
+  document.getElementById('wc').textContent = '0';
+  document.getElementById('cc').textContent = '0';
+  document.getElementById('recall-timer').style.color = 'var(--accent3)';
+  document.getElementById('recall-bar').classList.remove('urgent');
+  goTo('s-recall');
+  setTimeout(() => document.getElementById('recall-input').focus(), 100);
+  startRecallTimer(state.config.recalltime);
+}
+
+function submitRecall() {
+  clearInterval(recallTimerID);
+  const userText = document.getElementById('recall-input').value.trim();
+  const result = scoreRecall(state.passage, userText);
+  const xpEarned = calcXP(result.overall, state.config.diff);
+  state.xp += xpEarned;
+
+  // streak
+  const today = new Date().toDateString();
+  if (state.lastDate !== today) {
+    state.streak = (state.lastDate === new Date(Date.now()-86400000).toDateString()) ? state.streak+1 : 1;
+    state.lastDate = today;
+  }
+
+  const entry = { ...result, xpEarned, config: {...state.config}, date: new Date().toISOString(), userText, passage: state.passage };
+  state.history.unshift(entry);
+  if (state.history.length > 50) state.history.pop();
+  checkAchievements(result);
+  saveState();
+
+  renderResult(result, xpEarned, userText);
+  goTo('s-result');
+}
+
+function calcXP(score, diff) {
+  return Math.round(score * ({easy:1,medium:1.5,hard:2,expert:3}[diff]||1));
+}
+function getLevel(xp) { return Math.floor(Math.sqrt(xp/100))+1; }
+
+// ══════ ACHIEVEMENTS ══════
+function checkAchievements(result) {
+  const a = state.achievements, h = state.history, scores = h.map(s=>s.overall);
+  if (!a.first && h.length>=1) a.first=true;
+  if (!a.perfect && result.overall>=95) a.perfect=true;
+  if (!a.streak7 && state.streak>=7) a.streak7=true;
+  if (!a.master && scores.filter(s=>s>=80).length>=10) a.master=true;
+  if (!a.scholar && h.filter(e=>e.config?.diff==='expert').length>=5) a.scholar=true;
+  if (!a.consistent && scores.length>=5 && scores.slice(0,5).every(s=>s>=70)) a.consistent=true;
+  if (!a.speed && result.overall>=75 && state.config.rtime===30) a.speed=true;
+  if (!a.hard_mode && h.some(e=>e.config?.diff==='hard'&&e.overall>=80)) a.hard_mode=true;
+}
+
+// ══════ RENDER RESULT ══════
+function renderResult(r, xpEarned, userText) {
+  const gc = {S:'#f0c060',A:'#4caf82',B:'#7c5cbf',C:'#e8a040',D:'#e05a5a'};
+  const gradeEl = document.getElementById('grade-ring');
+  gradeEl.textContent = r.grade;
+  gradeEl.style.color = gc[r.grade]; gradeEl.style.borderColor = gc[r.grade];
+  document.getElementById('score-num').textContent = r.overall;
+  document.getElementById('insight-text').textContent = r.insight;
+  document.getElementById('xp-earned').textContent = xpEarned + ' XP';
+  document.getElementById('xp-msg').textContent = {S:'🔥 Legendary recall!',A:'⭐ Outstanding!',B:'👍 Good recall!',C:'📈 Keep training!',D:'💪 Practice more!'}[r.grade];
+
+  const crits = [
+    {name:'Meaning Preservation',wt:'40%',val:r.meaning},
+    {name:'Key Facts Recall',wt:'25%',val:r.facts},
+    {name:'Keywords & Concepts',wt:'15%',val:r.keywords},
+    {name:'Sequence Accuracy',wt:'10%',val:r.sequence},
+    {name:'Detail Retention',wt:'10%',val:r.detail},
+  ];
+  document.getElementById('crit-grid').innerHTML = crits.map(c => {
+    const color = c.val>=80?'var(--green)':c.val>=60?'var(--accent)':c.val>=40?'var(--amber)':'var(--red)';
+    return `<div class="crit-card"><div class="crit-header"><div class="crit-name">${c.name} <span style="color:var(--text3)">${c.wt}</span></div><div class="crit-score">${c.val}</div></div><div class="crit-bar-track"><div class="crit-bar" style="width:${c.val}%;background:${color};"></div></div></div>`;
+  }).join('');
+
+  document.getElementById('fb-good').textContent = r.good;
+  document.getElementById('fb-partial').textContent = r.partial;
+  document.getElementById('fb-miss').textContent = r.missed;
+  document.getElementById('compare-orig').textContent = state.passage;
+  document.getElementById('compare-user').textContent = userText || '(nothing written)';
+}
+
+// ══════ DASHBOARD ══════
+function renderDash() {
+  const h = state.history, level = getLevel(state.xp);
+  document.getElementById('user-level').textContent = level;
+  document.getElementById('d-level').textContent = level;
+  document.getElementById('d-streak').textContent = state.streak;
+  document.getElementById('d-total').textContent = h.length;
+  document.getElementById('d-xp').textContent = state.xp;
+
+  if (h.length > 0) {
+    const scores = h.map(s=>s.overall);
+    const avg = Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+    const best = Math.max(...scores);
+    document.getElementById('d-avg').textContent = avg;
+    document.getElementById('d-best').textContent = best;
+    document.getElementById('dash-sub').textContent = `Level ${level} · ${state.xp} XP · ${state.streak} day streak`;
+
+    document.getElementById('progress-chart').style.display = 'block';
+    const chartScores = h.slice(0,10).reverse();
+    document.getElementById('mini-bars').innerHTML = chartScores.map(s => {
+      const ht = Math.round((s.overall/100)*70);
+      const color = s.overall>=80?'rgba(76,175,130,0.6)':s.overall>=60?'rgba(124,92,191,0.6)':'rgba(224,90,90,0.5)';
+      return `<div class="mini-bar-wrap"><div class="mini-bar" style="height:${ht}px;background:${color};"></div><div class="mini-bar-lbl">${s.overall}</div></div>`;
+    }).join('');
+
+    document.getElementById('history-list').innerHTML = h.slice(0,8).map(s => {
+      const gc = {S:'#f0c060',A:'#4caf82',B:'#7c5cbf',C:'#e8a040',D:'#e05a5a'};
+      const date = new Date(s.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+      return `<div class="history-row"><div class="hist-grade" style="color:${gc[s.grade]||'var(--accent3)'};background:${(gc[s.grade]||'#7c5cbf')+'22'};">${s.grade}</div><div class="hist-info"><div class="hist-type">${(s.config?.type||'random')} · ${s.config?.diff||'easy'}</div><div class="hist-meta">${date} · +${s.xpEarned} XP</div></div><div class="hist-score">${s.overall}</div></div>`;
+    }).join('');
+  } else {
+    document.getElementById('d-avg').textContent = '—';
+    document.getElementById('d-best').textContent = '—';
+    document.getElementById('history-list').innerHTML = '<div style="padding:2rem;text-align:center;color:var(--text3);font-family:var(--font-mono);font-size:13px;">No sessions yet.</div>';
+  }
+
+  const badges = [{id:'first',e:'🚀',n:'First Session'},{id:'perfect',e:'🏆',n:'Perfect Recall'},{id:'streak7',e:'🔥',n:'7 Day Streak'},{id:'master',e:'🧠',n:'Memory Master'},{id:'scholar',e:'📚',n:'Expert Scholar'},{id:'consistent',e:'⭐',n:'Consistent'},{id:'speed',e:'⚡',n:'Speed Reader'},{id:'hard_mode',e:'💎',n:'Hard Mode Pro'}];
+  document.getElementById('badges-grid').innerHTML = badges.map(b => {
+    const earned = state.achievements[b.id];
+    return `<div class="badge-item ${earned?'earned':''}"><span class="badge-emoji" style="${earned?'':'filter:grayscale(1);opacity:0.3;'}">${b.e}</span><div class="badge-name">${b.n}</div></div>`;
+  }).join('');
+}
+
+function updateHomeStats() {
+  const h = state.history;
+  document.getElementById('hs-sessions').textContent = h.length;
+  document.getElementById('hs-streak').textContent = state.streak;
+  document.getElementById('hs-xp').textContent = state.xp;
+  if (h.length>0) document.getElementById('hs-avg').textContent = Math.round(h.map(s=>s.overall).reduce((a,b)=>a+b,0)/h.length);
+}
+
+// ══════ EVENTS ══════
+document.getElementById('btn-start').addEventListener('click', startSession);
+document.getElementById('btn-submit').addEventListener('click', () => { clearInterval(recallTimerID); submitRecall(); });
+document.getElementById('recall-input').addEventListener('input', e => {
+  const t = e.target.value;
+  document.getElementById('wc').textContent = t.trim() ? t.trim().split(/\s+/).length : 0;
+  document.getElementById('cc').textContent = t.length;
+});
+document.getElementById('passage-box').addEventListener('copy', e => e.preventDefault());
+document.getElementById('passage-box').addEventListener('contextmenu', e => e.preventDefault());
+document.querySelectorAll('.ftab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.feedback-panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('fp-'+tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ══════ INIT ══════
+loadState(); initSegs(); updateHomeStats();
+</script>
